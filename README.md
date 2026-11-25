@@ -23,12 +23,13 @@
   - Production-ready, runnable source code in **C**, **C++**, **Java**, **Python**, and **JavaScript** with full `#include` headers, classes, and `main()` routines.
   - **Clickable Line Explanations**: Click any line of code to see an instant educational breakdown explaining *how* that exact line connects to outer loops, inner spaces, character printing, or line breaks.
 
-- ⚡ **Live In-Browser Code Playground (JavaScript Sandbox)**:
-  - **"Edit & Run (JS)" Mode**: Switch from read-only explanation mode into a live in-browser code editor.
-  - **Isolated Web Worker Execution**: Runs student code in a separate background thread with a **1.5-second watchdog timer** to protect against accidental infinite loops (`while(true)`, broken counters).
-  - **Integrated Console Output**: Real-time terminal output capturing `console.log(...)` results, execution timing benchmarks (e.g. `⚡ 12ms`), and helpful syntax/runtime error badges.
-  - **Developer-Friendly Editor**: Synchronized line numbers gutter, <kbd>Tab</kbd> key indentation, and <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (or <kbd>Cmd</kbd> + <kbd>Enter</kbd>) to run instantly.
-  - **Reset to Default**: One-click restore to original pattern code.
+- ⚡ **Live In-Browser Code Playground (Dual JavaScript & Python WASM Sandbox)**:
+  - **"Edit & Run" Mode**: Switch from read-only explanation mode into a live in-browser code editor supporting dual-language execution:
+    - **🐍 Python 3.12 (Pyodide WebAssembly)**: Client-side Python runtime compiled to WebAssembly running in an isolated background Web Worker with a **4.0-second infinite loop watchdog timer** and zero backend servers.
+    - **🟨 JavaScript Sandbox**: Runs in a background Web Worker with a **1.5-second watchdog timer** for instant scripting.
+  - **Integrated Console Output**: Real-time terminal output capturing `stdout`, `print()` statements (including dynamic `end=""` spacing), `console.log()` results, execution timing benchmarks (e.g. `⚡ 14ms`), and formatted syntax/runtime error badges.
+  - **Developer-Friendly Editor**: Synchronized line numbers gutter, smart <kbd>Tab</kbd> key indentation (4 spaces for Python PEP 8, 2 spaces for JS), and <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (or <kbd>Cmd</kbd> + <kbd>Enter</kbd>) to run instantly.
+  - **Reset to Default**: One-click restore to original pattern code for the active sandbox language.
 
 - 💾 **One-Click Code File Downloader**:
   - Download runnable code directly to your local computer:

@@ -746,6 +746,52 @@ h1, h2, h3, h4, .brand-title {
   border-radius: var(--radius-sm);
 }
 
+.playground-lang-tabs {
+  display: flex;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.playground-lang-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-poppins);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.playground-lang-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.playground-lang-btn.active {
+  background: var(--bg-input);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.playground-lang-btn.active.python {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.playground-lang-btn.active.js {
+  color: #facc15;
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
 .playground-btn-run {
   background: linear-gradient(135deg, #059669 0%, #10b981 100%);
   color: #ffffff;

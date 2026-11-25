@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { generateCode } from '../data/codeGenerators';
 import sound from '../services/sound';
+import { initPythonRunner, runPythonCode, subscribePythonStatus } from '../services/pythonRunner';
 import { 
   Code2, 
   Copy, 
@@ -24,11 +25,13 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 
   // Playground Sandbox State
   const [isPlaygroundMode, setIsPlaygroundMode] = useState(false);
+  const [playgroundLang, setPlaygroundLang] = useState('js'); // 'js' | 'python'
   const [userCode, setUserCode] = useState('');
   const [executionOutput, setExecutionOutput] = useState(null);
   const [executionError, setExecutionError] = useState(null);
   const [executionTime, setExecutionTime] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [pythonStatus, setPythonStatus] = useState({ status: 'idle', message: '', error: null });
 
   const textareaRef = useRef(null);
   const lineNumbersRef = useRef(null);
@@ -42,13 +45,20 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
   ];
 
   const codeData = generateCode(patternId, rows, spacePadding, symbol, lang);
+  
   const defaultJsCode = generateCode(patternId, rows, spacePadding, symbol, 'js')
     .map((l) => l.code)
     .join('\n');
 
-  // Ensure active loop is stopped on component unmount
+  const defaultPyCode = generateCode(patternId, rows, spacePadding, symbol, 'python')
+    .map((l) => l.code)
+    .join('\n');
+
+  // Subscribe to Pyodide WASM status updates
   useEffect(() => {
+    const unsubscribe = subscribePythonStatus(setPythonStatus);
     return () => {
+      unsubscribe();
       sound.stopLoop('playground-run');
     };
   }, []);
@@ -61,27 +71,30 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 
   // Sync initial playground code whenever pattern/rows change
   useEffect(() => {
-    setUserCode(defaultJsCode);
+    if (playgroundLang === 'python') {
+      setUserCode(defaultPyCode);
+    } else {
+      setUserCode(defaultJsCode);
+    }
     setExecutionOutput(null);
     setExecutionError(null);
     setExecutionTime(null);
-  }, [patternId, rows, spacePadding, symbol, defaultJsCode]);
+  }, [patternId, rows, spacePadding, symbol, playgroundLang, defaultJsCode, defaultPyCode]);
 
   const activeLineObj = codeData.find((l) => l.lineNumber === activeLineNumber) || codeData[0];
 
   // Helper for smart filename resolution
   const getDownloadFileName = () => {
     const cleanId = patternId.toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const rawCode = (isPlaygroundMode && lang === 'js') 
-      ? userCode 
-      : codeData.map((l) => l.code).join('\n');
+    const effectiveLang = isPlaygroundMode ? playgroundLang : lang;
 
-    switch (lang) {
+    switch (effectiveLang) {
       case 'c':
         return `pattern_${cleanId}.c`;
       case 'cpp':
         return `pattern_${cleanId}.cpp`;
       case 'java': {
+        const rawCode = isPlaygroundMode ? userCode : codeData.map((l) => l.code).join('\n');
         const classMatch = rawCode.match(/public\s+class\s+([A-Za-z0-9_]+)/);
         return classMatch ? `${classMatch[1]}.java` : `Pattern_${cleanId}.java`;
       }
@@ -96,7 +109,7 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 
   const handleCopyCode = () => {
     sound.copy();
-    const rawCode = (isPlaygroundMode && lang === 'js')
+    const rawCode = isPlaygroundMode
       ? userCode
       : codeData.map((l) => l.code).join('\n');
     navigator.clipboard.writeText(rawCode);
@@ -106,7 +119,7 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 
   const handleDownloadCode = () => {
     sound.press();
-    const rawCode = (isPlaygroundMode && lang === 'js')
+    const rawCode = isPlaygroundMode
       ? userCode
       : codeData.map((l) => l.code).join('\n');
     const fileName = getDownloadFileName();
@@ -130,8 +143,13 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
     sound.toggle(nextState);
     if (!isPlaygroundMode) {
       setIsPlaygroundMode(true);
-      setLang('js');
-      if (!userCode) {
+      // Auto-select playground language based on current explain tab
+      if (lang === 'python') {
+        setPlaygroundLang('python');
+        setUserCode(defaultPyCode);
+        initPythonRunner();
+      } else {
+        setPlaygroundLang('js');
         setUserCode(defaultJsCode);
       }
     } else {
@@ -139,16 +157,30 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
     }
   };
 
+  const handleSwitchPlaygroundLang = (targetLang) => {
+    if (targetLang === playgroundLang) return;
+    sound.select();
+    setPlaygroundLang(targetLang);
+    setUserCode(targetLang === 'python' ? defaultPyCode : defaultJsCode);
+    setExecutionOutput(null);
+    setExecutionError(null);
+    setExecutionTime(null);
+
+    if (targetLang === 'python') {
+      initPythonRunner();
+    }
+  };
+
   const handleResetCode = () => {
     sound.press();
-    setUserCode(defaultJsCode);
+    setUserCode(playgroundLang === 'python' ? defaultPyCode : defaultJsCode);
     setExecutionOutput(null);
     setExecutionError(null);
     setExecutionTime(null);
   };
 
-  // Safe Sandboxed Runner with Infinite Loop Protection (Web Worker + Fallback)
-  const runSandboxCode = () => {
+  // Run JavaScript code in isolated Web Worker with 1.5s Watchdog
+  const runJsCode = () => {
     setIsRunning(true);
     setExecutionError(null);
     setExecutionOutput(null);
@@ -264,11 +296,51 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
     }
   };
 
-  // Keyboard shortcut: Tab indents 2 spaces; Ctrl+Enter runs
+  // Run Python code in Pyodide WebAssembly Web Worker with 4s Watchdog
+  const runPythonSandbox = async () => {
+    setIsRunning(true);
+    setExecutionError(null);
+    setExecutionOutput(null);
+    sound.startLoop('playground-run', 'processing');
+
+    try {
+      const res = await runPythonCode(userCode, 4000);
+      setIsRunning(false);
+      sound.stopLoop('playground-run');
+
+      if (res.success) {
+        setExecutionOutput(res.output || '(Code ran successfully with no console output)');
+        setExecutionTime(res.elapsed);
+        sound.success();
+      } else {
+        setExecutionError(res.error || 'Execution error');
+        if (res.output) {
+          setExecutionOutput(res.output);
+        }
+        sound.error();
+      }
+    } catch (err) {
+      setIsRunning(false);
+      sound.stopLoop('playground-run');
+      sound.error();
+      setExecutionError(err.message || String(err));
+    }
+  };
+
+  // Dispatch execution based on active playground language
+  const handleRunSandbox = () => {
+    if (playgroundLang === 'python') {
+      runPythonSandbox();
+    } else {
+      runJsCode();
+    }
+  };
+
+  // Keyboard shortcut: Tab indents (4 spaces for Python, 2 for JS); Ctrl+Enter runs
   const handleKeyDown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      runSandboxCode();
+      handleRunSandbox();
       return;
     }
     if (e.key === 'Tab') {
@@ -276,10 +348,11 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
       const target = e.target;
       const start = target.selectionStart;
       const end = target.selectionEnd;
-      const newValue = userCode.substring(0, start) + '  ' + userCode.substring(end);
+      const spaces = playgroundLang === 'python' ? '    ' : '  ';
+      const newValue = userCode.substring(0, start) + spaces + userCode.substring(end);
       setUserCode(newValue);
       setTimeout(() => {
-        target.selectionStart = target.selectionEnd = start + 2;
+        target.selectionStart = target.selectionEnd = start + spaces.length;
       }, 0);
     }
   };
@@ -320,7 +393,7 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
             ) : (
               <>
                 <Sparkles size={14} color="var(--accent-cyan)" />
-                <span>Edit & Run (JS)</span>
+                <span>Edit & Run {lang === 'python' ? '(Python)' : lang === 'js' ? '(JS)' : ''}</span>
               </>
             )}
           </button>
@@ -357,15 +430,20 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <button 
                 className="playground-btn-run"
-                onClick={runSandboxCode}
+                onClick={handleRunSandbox}
                 onMouseEnter={() => sound.hover()}
-                disabled={isRunning}
+                disabled={isRunning || (playgroundLang === 'python' && pythonStatus.status === 'loading')}
                 title="Execute code in sandbox (Ctrl + Enter)"
               >
                 {isRunning ? (
                   <>
                     <Loader2 size={15} className="spin-animation" />
                     <span>Running...</span>
+                  </>
+                ) : playgroundLang === 'python' && pythonStatus.status === 'loading' ? (
+                  <>
+                    <Loader2 size={15} className="spin-animation" />
+                    <span>Loading Python...</span>
                   </>
                 ) : (
                   <>
@@ -385,8 +463,28 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
                 <span>Reset Code</span>
               </button>
 
+              {/* Language Switcher Tabs inside Playground */}
+              <div className="playground-lang-tabs">
+                <button 
+                  className={`playground-lang-btn ${playgroundLang === 'python' ? 'active python' : ''}`}
+                  onClick={() => handleSwitchPlaygroundLang('python')}
+                  onMouseEnter={() => sound.hover()}
+                  title="Switch sandbox to Python 3.12 (Pyodide WebAssembly)"
+                >
+                  <span>🐍 Python</span>
+                </button>
+                <button 
+                  className={`playground-lang-btn ${playgroundLang === 'js' ? 'active js' : ''}`}
+                  onClick={() => handleSwitchPlaygroundLang('js')}
+                  onMouseEnter={() => sound.hover()}
+                  title="Switch sandbox to JavaScript (Web Worker)"
+                >
+                  <span>🟨 JavaScript</span>
+                </button>
+              </div>
+
               <span className="playground-shortcut-hint">
-                Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
+                Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
               </span>
             </div>
 
@@ -396,14 +494,31 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
                   ⚡ {executionTime}ms
                 </span>
               )}
-              <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>
-                JavaScript Sandbox
-              </span>
+              {playgroundLang === 'python' ? (
+                pythonStatus.status === 'loading' ? (
+                  <span className="badge badge-purple" style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <Loader2 size={11} className="spin-animation" />
+                    Initializing WASM...
+                  </span>
+                ) : pythonStatus.status === 'error' ? (
+                  <span className="badge badge-red" style={{ fontSize: '0.75rem' }}>
+                    ⚠️ WASM Error
+                  </span>
+                ) : (
+                  <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>
+                    🐍 Python 3.12 (Pyodide)
+                  </span>
+                )
+              ) : (
+                <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>
+                  🟨 JavaScript Sandbox
+                </span>
+              )}
             </div>
           </div>
 
           <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-            ✏️ <strong>Live Sandbox:</strong> Tweak loop boundaries (e.g. <code>i &lt;= rows</code>), modify inner loops, or change characters. Click <strong>Run Code</strong> to see the live pattern output below!
+            ✏️ <strong>Live {playgroundLang === 'python' ? 'Python' : 'JavaScript'} Sandbox:</strong> Tweak loop bounds, range steps, or characters. Click <strong>Run Code</strong> or press <strong>Ctrl+Enter</strong> to execute in the browser with zero backend!
           </p>
 
           {/* Interactive Code Editor with Line Numbers */}
@@ -421,7 +536,7 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
               onKeyDown={handleKeyDown}
               onScroll={handleScroll}
               spellCheck="false"
-              placeholder="Write or edit JavaScript loop code here..."
+              placeholder={playgroundLang === 'python' ? 'Write or edit Python loop code here...' : 'Write or edit JavaScript loop code here...'}
             />
           </div>
 
@@ -430,7 +545,9 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
             <div className="playground-console-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Terminal size={14} color="var(--accent-cyan)" />
-                <span>Sandbox Console Output</span>
+                <span>
+                  {playgroundLang === 'python' ? 'Python (WASM)' : 'JavaScript'} Sandbox Console Output
+                </span>
               </div>
               {(executionOutput || executionError) && (
                 <button 
@@ -448,7 +565,11 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
               {isRunning && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-cyan)' }}>
                   <Loader2 size={16} className="spin-animation" />
-                  <span>Executing code in isolated environment...</span>
+                  <span>
+                    {playgroundLang === 'python' 
+                      ? 'Executing in Pyodide WebAssembly runtime...' 
+                      : 'Executing code in isolated environment...'}
+                  </span>
                 </div>
               )}
 
@@ -456,7 +577,10 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
                 <div className="playground-console-error">
                   <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div>
-                    <strong>Runtime Error:</strong> {executionError}
+                    <strong>Runtime Error:</strong>
+                    <pre style={{ margin: '4px 0 0 0', fontFamily: 'inherit', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                      {executionError}
+                    </pre>
                   </div>
                 </div>
               )}
@@ -467,7 +591,7 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 
               {!isRunning && !executionError && !executionOutput && (
                 <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                  Click &ldquo;Run Code&rdquo; or press Ctrl + Enter to execute your JavaScript loop.
+                  Click &ldquo;Run Code&rdquo; or press Ctrl + Enter to execute your {playgroundLang === 'python' ? 'Python' : 'JavaScript'} code.
                 </span>
               )}
             </div>
@@ -536,4 +660,3 @@ export function CodeViewer({ patternId, rows, spacePadding, symbol }) {
 }
 
 export default CodeViewer;
-
