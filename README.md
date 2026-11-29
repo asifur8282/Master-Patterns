@@ -3,7 +3,17 @@
 > An aesthetic, interactive educational web platform designed to help Computer Science students and interview candidates master nested loops, pattern printing, dynamic symbol customization, and multi-language implementations visually.
 
 🔗 **Live Website**: [https://master-patterns.vercel.app/](https://master-patterns.vercel.app/)  
+🎥 **Product Video**: [Watch on Google Drive](https://drive.google.com/file/d/1mU8Hh9iPweJ85pVpNEeHj-cuLJSV2lPF/view?usp=sharing)  
 👨‍💻 **Developer**: [Asifur Rahaman](https://asifur-rahaman-portfolio.vercel.app/)
+
+---
+
+## 🎬 Product Showcase Video
+
+[![Master Patterns Product Showcase Video](public/product-showcase.jpg)](https://drive.google.com/file/d/1mU8Hh9iPweJ85pVpNEeHj-cuLJSV2lPF/view?usp=sharing)
+
+> 📹 **[Watch the Full HD Walkthrough on Google Drive](https://drive.google.com/file/d/1mU8Hh9iPweJ85pVpNEeHj-cuLJSV2lPF/view?usp=sharing)**  
+> Experience the full feature tour: 26+ DSA patterns, live row/spacing/symbol controls, in-browser Python WASM sandbox, and multi-language exports.
 
 ---
 
