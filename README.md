@@ -19,9 +19,9 @@
 
 ## ✨ Features
 
-- 🎯 **Comprehensive 26-Pattern Library**: 
+- 🎯 **Comprehensive 27-Pattern Library**: 
   - Extensive catalog of classic CS and placement interview patterns across **Star**, **Pyramid**, **Number**, **Character**, and **Advanced Matrix** categories.
-  - Includes university staples and DSA interview favorites: Right-Angled Pyramids, Inverted Pyramids, Diamonds, Floyd's Triangle, Pascal's Triangle, Palindromic Pyramids, **Binary (0-1) Triangle**, **Number Crown / Bridge**, **Concentric Number Squares (Striver #22)**, **Reverse Alphabet Triangle**, **Hollow Diamonds**, and **Heart Shape Patterns**.
+  - Includes university staples and DSA interview favorites: Right-Angled Pyramids, Inverted Pyramids, Diamonds, Floyd's Triangle, Pascal's Triangle, Palindromic Pyramids, **Binary (0-1) Triangle**, **Number Crown / Bridge**, **Concentric Number Squares (Striver #22)**, **Reverse Alphabet Triangle**, **Hollow Diamonds**, **Heart Shape Patterns**, and the seasonal **❄️ Winter Special Snowflake**.
   - Search and filter by category or pattern ID (`ast_001`, `num_007`, `chr_004`, etc.).
 
 - 🎛️ **Interactive Pattern Lab**:

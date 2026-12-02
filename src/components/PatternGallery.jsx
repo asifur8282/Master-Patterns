@@ -9,13 +9,16 @@ export function PatternGallery({ patterns, onSelectPattern }) {
 
   const categories = ['All', 'Star', 'Number', 'Character', 'Pyramid', 'Advanced'];
 
-  const filteredPatterns = patterns.filter((p) => {
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          p.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          p.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const filteredPatterns = patterns
+    .filter((p) => {
+      const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            p.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            p.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            (p.isWinterSpecial && 'winter special snowflake'.includes(searchTerm.toLowerCase()));
+      const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => Number(Boolean(b.isWinterSpecial)) - Number(Boolean(a.isWinterSpecial)));
 
   const handleSelectCategory = (cat) => {
     sound.select();

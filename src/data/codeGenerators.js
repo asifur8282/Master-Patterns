@@ -20,6 +20,7 @@ export function generateCode(patternId, rows = 5, spacePadding = 1, symbol = "*"
     case "ast_012": return getAst012Code(rows, spacePadding, cleanSymbol, lang);
     case "ast_013": return getAst013Code(rows, spacePadding, cleanSymbol, lang);
     case "ast_014": return getAst014Code(rows, spacePadding, cleanSymbol, lang);
+    case "ast_015": return getAst015Code(rows, spacePadding, cleanSymbol, lang);
 
     case "num_001": return getNum001Code(rows, spacePadding, lang);
     case "num_002": return getNum002Code(rows, spacePadding, lang);
@@ -2079,6 +2080,123 @@ function getAst014Code(rows, sp, symbol, lang) {
     { code: `        const mid = "${h.unitSpaces}".repeat(2 * i - 3);`, explanation: "Hollow spacing gap." },
     { code: '        console.log(lead + symbol + mid + symbol);', explanation: "Print left and right boundary.", highlightType: "output" },
     { code: '    }' },
+    { code: '}' }
+  ];
+
+  return renderMultiLang(lang, cLines, cppLines, javaLines, pyLines, jsLines);
+}
+
+
+// --- WINTER SPECIAL SNOWFLAKE PATTERN (ast_015) ---
+
+function getAst015Code(rows, sp, symbol, lang) {
+  const h = getSymbolHelpers(symbol, lang, sp);
+  const r = Math.max(5, rows);
+
+  const cLines = [
+    { code: '#include <stdio.h>', explanation: "Standard I/O header." },
+    { code: '#include <stdlib.h>', explanation: "Provides abs() for symmetric center distance." },
+    { code: 'int main() {', explanation: "Main entry point." },
+    { code: `    int rows = ${r};`, explanation: "Snowflake arm radius (minimum 5 for crystal tips)." },
+    { code: '    int size = 2 * rows - 1;', explanation: "Odd grid width/height so there is a true center cell." },
+    { code: '    int mid = rows - 1;', explanation: "Center coordinate (mid, mid)." },
+    { code: '    int chev = (mid + 1) / 2;', explanation: "Chevron crystal branch offset from diagonals." },
+    { code: `    ${h.decl}`, explanation: "Selected snowflake symbol." },
+    { code: '    for (int i = 0; i < size; i++) {', explanation: "OUTER LOOP: Traverse grid rows 0 to size - 1.", highlightType: "loop" },
+    { code: '        for (int j = 0; j < size; j++) {', explanation: "INNER LOOP: Traverse columns 0 to size - 1.", highlightType: "inner" },
+    { code: '            int dr = abs(i - mid);', explanation: "Vertical distance from snowflake center." },
+    { code: '            int dc = abs(j - mid);', explanation: "Horizontal distance from snowflake center." },
+    { code: '            int isCrystal = (dr == 0 || dc == 0 || (dr == dc && dr < mid) || (abs(dr - dc) == chev && dr + dc <= mid + chev));', explanation: "Axes + inner diagonals + outer chevron crystal prongs." },
+    { code: '            if (isCrystal) {', explanation: "Check if current coordinate lies on a snowflake crystal." },
+    { code: `                ${h.printSym}`, explanation: "Print snowflake crystal symbol with padding.", highlightType: "output" },
+    { code: '            } else {', explanation: "Empty background sky around crystal branches." },
+    { code: `                printf("${h.unitSpaces}");`, explanation: "Print aligned blank spacer." },
+    { code: '            }', explanation: "End cell check." },
+    { code: '        }', explanation: "End column loop." },
+    { code: '        printf("\\n");', explanation: "Move to next row.", highlightType: "output" },
+    { code: '    }', explanation: "End row loop." },
+    { code: '    return 0;', explanation: "Exit cleanly." },
+    { code: '}' }
+  ];
+
+  const cppLines = [
+    { code: '#include <iostream>', explanation: "I/O stream header." },
+    { code: '#include <cstdlib>', explanation: "Provides abs() for coordinate symmetry." },
+    { code: 'using namespace std;', explanation: "Standard namespace." },
+    { code: 'int main() {', explanation: "Main entry point." },
+    { code: `    int rows = ${r};`, explanation: "Snowflake radius parameter." },
+    { code: '    int size = 2 * rows - 1;', explanation: "Odd square grid dimension." },
+    { code: '    int mid = rows - 1;', explanation: "Center index (mid, mid)." },
+    { code: '    int chev = (mid + 1) / 2;', explanation: "Chevron crystal branch offset." },
+    { code: `    ${h.decl}`, explanation: "Selected snowflake symbol." },
+    { code: '    for (int i = 0; i < size; i++) {', explanation: "OUTER LOOP: Row iterator.", highlightType: "loop" },
+    { code: '        for (int j = 0; j < size; j++) {', explanation: "INNER LOOP: Column iterator.", highlightType: "inner" },
+    { code: '            int dr = abs(i - mid);', explanation: "Vertical distance from center." },
+    { code: '            int dc = abs(j - mid);', explanation: "Horizontal distance from center." },
+    { code: '            bool isCrystal = (dr == 0 || dc == 0 || (dr == dc && dr < mid) || (abs(dr - dc) == chev && dr + dc <= mid + chev));', explanation: "Symmetrical 8-ray axes, diagonals, and chevron barbs." },
+    { code: `            if (isCrystal) ${h.printSym}`, explanation: "Print crystal symbol.", highlightType: "output" },
+    { code: `            else cout << "${h.unitSpaces}";`, explanation: "Print empty sky spacer." },
+    { code: '        }', explanation: "End column loop." },
+    { code: '        cout << endl;', explanation: "Newline.", highlightType: "output" },
+    { code: '    }', explanation: "End row loop." },
+    { code: '    return 0;', explanation: "Exit." },
+    { code: '}' }
+  ];
+
+  const javaLines = [
+    { code: 'public class WinterSnowflake {', explanation: "Class declaration." },
+    { code: '    public static void main(String[] args) {', explanation: "Main entry point." },
+    { code: `        int rows = ${r};`, explanation: "Snowflake arm radius." },
+    { code: '        int size = 2 * rows - 1;', explanation: "Grid size (2*rows - 1)." },
+    { code: '        int mid = rows - 1;', explanation: "Center coordinate." },
+    { code: '        int chev = Math.max(2, (mid + 1) / 2);', explanation: "Crystal prong offset." },
+    { code: `        ${h.decl}`, explanation: "Snowflake symbol variable." },
+    { code: '        for (int i = 0; i < size; i++) {', explanation: "OUTER LOOP: Row traversal.", highlightType: "loop" },
+    { code: '            for (int j = 0; j < size; j++) {', explanation: "INNER LOOP: Column traversal.", highlightType: "inner" },
+    { code: '                int dr = Math.abs(i - mid);', explanation: "Vertical distance from center." },
+    { code: '                int dc = Math.abs(j - mid);', explanation: "Horizontal distance from center." },
+    { code: '                boolean isCrystal = (dr == 0 || dc == 0 || (dr == dc && dr < mid) || (Math.abs(dr - dc) == chev && dr + dc <= mid + chev));', explanation: "Snowflake symmetry condition." },
+    { code: `                if (isCrystal) ${h.printSym}`, explanation: "Output crystal symbol.", highlightType: "output" },
+    { code: `                else System.out.print("${h.unitSpaces}");`, explanation: "Output empty space block." },
+    { code: '            }', explanation: "End column loop." },
+    { code: '            System.out.println();', explanation: "Newline.", highlightType: "output" },
+    { code: '        }', explanation: "End row loop." },
+    { code: '    }', explanation: "End main." },
+    { code: '}' }
+  ];
+
+  const pyLines = [
+    { code: `rows = ${r}`, explanation: "Snowflake arm radius (minimum 5)." },
+    { code: `symbol = "${symbol}"`, explanation: "Selected snowflake symbol." },
+    { code: 'size = 2 * rows - 1', explanation: "Odd square grid dimension." },
+    { code: 'mid = rows - 1', explanation: "Center coordinate (mid, mid)." },
+    { code: 'chev = max(2, (mid + 1) // 2)', explanation: "Crystal chevron offset." },
+    { code: 'for i in range(size):', explanation: "OUTER LOOP: Row 0 to size - 1.", highlightType: "loop" },
+    { code: '    line = ""', explanation: "Row output buffer." },
+    { code: '    for j in range(size):', explanation: "INNER LOOP: Column 0 to size - 1.", highlightType: "inner" },
+    { code: '        dr, dc = abs(i - mid), abs(j - mid)', explanation: "Absolute distance from snowflake center." },
+    { code: '        if dr == 0 or dc == 0 or (dr == dc and dr < mid) or (abs(dr - dc) == chev and dr + dc <= mid + chev):', explanation: "Axes, inner diagonals, and forked chevron tips." },
+    { code: `            line += symbol + "${h.spaces}"`, explanation: "Append snowflake symbol.", highlightType: "output" },
+    { code: '        else:', explanation: "Empty crystal gap." },
+    { code: `            line += "${h.unitSpaces}"`, explanation: "Append aligned blank space." },
+    { code: '    print(line.rstrip())', explanation: "Print trimmed snowflake row.", highlightType: "output" }
+  ];
+
+  const jsLines = [
+    { code: `const rows = ${r};`, explanation: "Snowflake arm radius (minimum 5)." },
+    { code: `const symbol = "${symbol}";`, explanation: "Selected snowflake symbol." },
+    { code: 'const size = 2 * rows - 1;', explanation: "Odd square grid dimension." },
+    { code: 'const mid = rows - 1;', explanation: "Center coordinate (mid, mid)." },
+    { code: 'const chev = Math.max(2, Math.ceil(mid / 2));', explanation: "Chevron crystal branch offset." },
+    { code: 'for (let i = 0; i < size; i++) {', explanation: "OUTER LOOP: Row traversal.", highlightType: "loop" },
+    { code: '    let line = "";', explanation: "Row buffer." },
+    { code: '    for (let j = 0; j < size; j++) {', explanation: "INNER LOOP: Column traversal.", highlightType: "inner" },
+    { code: '        const dr = Math.abs(i - mid);', explanation: "Vertical distance from center." },
+    { code: '        const dc = Math.abs(j - mid);', explanation: "Horizontal distance from center." },
+    { code: '        const isCrystal = dr === 0 || dc === 0 || (dr === dc && dr < mid) || (Math.abs(dr - dc) === chev && dr + dc <= mid + chev);', explanation: "Crystal symmetry condition." },
+    { code: `        line += isCrystal ? symbol + "${h.spaces}" : "${h.unitSpaces}";`, explanation: "Append symbol or blank spacer.", highlightType: "output" },
+    { code: '    }', explanation: "End column loop." },
+    { code: '    console.log(line.trimEnd());', explanation: "Print trimmed row.", highlightType: "output" },
     { code: '}' }
   ];
 

@@ -22,13 +22,18 @@ export function PatternCard({ pattern, onSelect }) {
 
   return (
     <div 
-      className="glass-card pattern-card" 
+      className={`glass-card pattern-card ${pattern.isWinterSpecial ? 'winter-special-card' : ''}`}
       onClick={handleSelect}
       style={{ cursor: 'pointer' }}
     >
       <div>
         <div className="card-header">
-          <span className="badge badge-indigo">{pattern.id}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span className="badge badge-indigo">{pattern.id}</span>
+            {pattern.isWinterSpecial && (
+              <span className="badge badge-winter">❄️ Winter Special</span>
+            )}
+          </div>
           <span className={`badge ${getCategoryBadgeClass(pattern.category)}`}>
             {pattern.category}
           </span>

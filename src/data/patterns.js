@@ -1129,5 +1129,82 @@ export const PATTERNS = [
       }
       return steps;
     }
+  },
+  {
+    id: "ast_015",
+    name: "Winter Special Snowflake",
+    category: "Advanced",
+    difficulty: "Hard",
+    isWinterSpecial: true,
+    description: "Winter Special edition! Draws a symmetrical 8-ray crystalline snowflake with forked chevron tips using absolute coordinate distance from the center.",
+    defaultRows: 6,
+    defaultSpaces: 1,
+    defaultSymbol: "*",
+    isSymbolCustomizable: true,
+    generateOutput: (rows, spacePadding = 1, symbol = "*") => {
+      const { sp, unitWidth } = getUnitConfig(symbol, spacePadding);
+      const r = Math.max(5, rows);
+      const size = 2 * r - 1;
+      const mid = r - 1;
+      const chev = Math.max(2, Math.ceil(mid / 2));
+      const blank = " ".repeat(unitWidth);
+      let res = [];
+      for (let i = 0; i < size; i++) {
+        let line = "";
+        for (let j = 0; j < size; j++) {
+          const dr = Math.abs(i - mid);
+          const dc = Math.abs(j - mid);
+          const isCrystal =
+            dr === 0 ||
+            dc === 0 ||
+            (dr === dc && dr < mid) ||
+            (Math.abs(dr - dc) === chev && dr + dc <= mid + chev);
+          line += isCrystal ? symbol + sp : blank;
+        }
+        res.push(line.trimEnd());
+      }
+      return res.join("\n");
+    },
+    getStepByStepData: (rows, spacePadding = 1, symbol = "*") => {
+      const { sp, unitWidth } = getUnitConfig(symbol, spacePadding);
+      const r = Math.max(5, rows);
+      const size = 2 * r - 1;
+      const mid = r - 1;
+      const chev = Math.max(2, Math.ceil(mid / 2));
+      const blank = " ".repeat(unitWidth);
+      const steps = [];
+      let currentOutput = [];
+      for (let i = 0; i < size; i++) {
+        let line = "";
+        const dr = Math.abs(i - mid);
+        for (let j = 0; j < size; j++) {
+          const dc = Math.abs(j - mid);
+          const isCrystal =
+            dr === 0 ||
+            dc === 0 ||
+            (dr === dc && dr < mid) ||
+            (Math.abs(dr - dc) === chev && dr + dc <= mid + chev);
+          line += isCrystal ? symbol + sp : blank;
+        }
+        const trimmedLine = line.trimEnd();
+        currentOutput.push(trimmedLine);
+
+        let explanation = `Row ${i + 1}/${size}: Mirror crystal branches at vertical offset dr = ${dr}.`;
+        if (dr === 0) {
+          explanation = `Row ${i + 1}/${size}: Equator axis (dr = 0) prints the full horizontal snowflake spine.`;
+        } else if (dr === mid) {
+          explanation = `Row ${i + 1}/${size}: Outer polar crown (dr = ${mid}) forms the vertical tip and chevron prongs.`;
+        }
+
+        steps.push({
+          step: i + 1,
+          row: i + 1,
+          lineAdded: trimmedLine,
+          explanation,
+          fullOutput: currentOutput.join("\n")
+        });
+      }
+      return steps;
+    }
   }
 ];

@@ -12,17 +12,17 @@ Developer: Asifur Rahaman (https://asifur-rahaman-portfolio.vercel.app/)
 
 ## Core Routes & Applications
 
-- [Catalog](https://master-patterns.vercel.app/): Interactive catalog of 26 CS pattern programs with category filters, difficulty tags, live canvas previews, and custom symbol replacements.
+- [Catalog](https://master-patterns.vercel.app/): Interactive catalog of 27 CS pattern programs with category filters, difficulty tags, live canvas previews, and custom symbol replacements.
 - [Report an Error / Feedback](https://master-patterns.vercel.app/report): Web3Forms-integrated error reporting tool for reporting code syntax errors, rendering issues, or suggesting new patterns.
 - [Sitemap](https://master-patterns.vercel.app/sitemap): Descriptive platform index, pattern categorization matrix, and architecture specifications.
 
-## Pattern Categories (26 Total Patterns)
+## Pattern Categories (27 Total Patterns)
 
 - **Star Patterns**: Classic right-angled pyramids, inverted triangles, diamonds, hourglasses, butterfly patterns, and hollow stars.
 - **Number Patterns**: Incrementing pyramids, Pascal's triangle, Floyd's triangle, palindromic number pyramids, Binary (0-1) triangles, and symmetrical Number Crown bridges.
 - **Character / Alphabet Patterns**: Repeated letter pyramids, A-Z sequence grids, continuous alphabet triangles, and reverse alphabet triangles.
 - **Pyramid & Diamond Patterns**: Centered symmetrical pyramids, odd star pyramids (2*i - 1), inverted odd pyramids, and geometric hollow diamonds.
-- **Advanced Matrix Patterns**: Concentric number squares (distance-to-boundary matrix algorithm), hollow squares, and mathematical heart shapes.
+- **Advanced Matrix Patterns**: Concentric number squares (distance-to-boundary matrix algorithm), hollow squares, mathematical heart shapes, and the **Winter Special Snowflake** (8-ray coordinate symmetry).
 
 ## Code Generators & Developer Tools
 

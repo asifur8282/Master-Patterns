@@ -11,7 +11,7 @@ export function PatternControls({
   setSymbol,
   defaultSymbol = '*'
 }) {
-  const quickSymbols = ['*', '%', '#', '@', '$', '🐱', '★', '&', 'A'];
+  const quickSymbols = ['*', '❄', '%', '#', '@', '$', '🐱', '★', '&', 'A'];
 
   const handleRowIncrement = () => {
     sound.press();

@@ -217,6 +217,19 @@ h1, h2, h3, h4, .brand-title {
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
+.badge-winter {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+[data-theme="light"] .badge-winter {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.14));
+  color: #0284c7;
+  border-color: rgba(14, 165, 233, 0.4);
+}
+
 /* Header Navbar */
 .navbar {
   width: 100%;
@@ -405,6 +418,16 @@ h1, h2, h3, h4, .brand-title {
   transform: translateY(-4px);
   border-color: var(--accent-indigo);
   box-shadow: 0 12px 35px rgba(99, 102, 241, 0.2);
+}
+
+.winter-special-card {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 30px rgba(56, 189, 248, 0.12);
+}
+
+.winter-special-card:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 12px 36px rgba(56, 189, 248, 0.28);
 }
 
 .card-header {

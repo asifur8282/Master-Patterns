@@ -63,6 +63,9 @@ export function PatternLab({ pattern, onBack, onRequestReport }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
           <span className="badge badge-indigo">{pattern.id}</span>
+          {pattern.isWinterSpecial && (
+            <span className="badge badge-winter">❄️ Winter Special</span>
+          )}
           <h2 style={{ fontSize: '1.4rem', wordBreak: 'break-word', minWidth: 0 }}>{pattern.name}</h2>
           <span className="badge badge-cyan">{pattern.category}</span>
         </div>
