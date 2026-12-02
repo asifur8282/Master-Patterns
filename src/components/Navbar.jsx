@@ -43,7 +43,7 @@ export function Navbar({ theme, setTheme, activeView, setActiveView }) {
         </div>
       </div>
 
-      <div className="nav-actions">
+      <nav className="nav-links" aria-label="Primary navigation">
         <button 
           className={`btn ${activeView === 'gallery' ? 'btn-primary' : ''}`}
           onClick={() => handleNav('gallery')}
@@ -71,9 +71,13 @@ export function Navbar({ theme, setTheme, activeView, setActiveView }) {
           title="Report an Error or Feedback"
         >
           <MessageSquareWarning size={16} />
-          <span className="nav-btn-text">Report / Feedback</span>
+          <span className="nav-btn-text">
+            Report<span className="nav-btn-extra"> / Feedback</span>
+          </span>
         </button>
+      </nav>
 
+      <div className="nav-utilities">
         <div className="theme-switcher" role="group" aria-label="Theme switcher">
           <button
             type="button"

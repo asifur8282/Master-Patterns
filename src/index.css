@@ -369,6 +369,7 @@ h1, h2, h3, h4, .brand-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 14px 24px;
   background: rgba(15, 23, 42, 0.92);
   backdrop-filter: blur(16px);
@@ -377,7 +378,6 @@ h1, h2, h3, h4, .brand-title {
   top: 0;
   z-index: 1000;
   box-sizing: border-box;
-  overflow: hidden;
 }
 
 [data-theme="light"] .navbar {
@@ -501,7 +501,8 @@ h1, h2, h3, h4, .brand-title {
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .brand-logo {
@@ -519,7 +520,15 @@ h1, h2, h3, h4, .brand-title {
   flex-shrink: 0;
 }
 
-.nav-actions {
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.nav-utilities {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1210,27 +1219,76 @@ h1, h2, h3, h4, .brand-title {
   animation: spin 1s linear infinite;
 }
 
-/* Responsive Mobile Adjustments */
-@media (max-width: 600px) {
+/* Responsive Tablet & Mobile Adjustments */
+@media (max-width: 860px) {
   .navbar {
-    padding: 10px 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
   }
 
-  .brand-title {
-    font-size: 1.1rem !important;
+  .brand-container {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .brand-subtitle {
     display: none !important;
   }
 
-  .nav-btn-text {
-    display: none !important;
+  .nav-utilities {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
   }
 
-  .nav-actions .btn {
-    padding: 6px 10px;
-    font-size: 0.8rem;
+  .nav-links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 8px;
+  }
+
+  .nav-links .btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-title {
+    font-size: 1.05rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-btn-extra {
+    display: none;
+  }
+
+  .nav-links .btn {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  .nav-utilities .btn-icon {
+    width: 34px;
+    height: 34px;
   }
 
   .theme-switcher {
@@ -1239,7 +1297,7 @@ h1, h2, h3, h4, .brand-title {
   }
 
   .theme-btn {
-    padding: 5px 7px;
+    padding: 4px 7px;
   }
 
   .theme-btn.active .theme-label {
