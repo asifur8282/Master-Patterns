@@ -5,7 +5,15 @@ import { PatternGallery } from './components/PatternGallery';
 import { PatternLab } from './components/PatternLab';
 import { ReportForm } from './components/ReportForm';
 import { SitemapPage } from './components/SitemapPage';
+import { WinterSnowfall } from './components/WinterSnowfall';
 import { PATTERNS } from './data/patterns';
+
+const VALID_THEMES = ['dark', 'light', 'winter'];
+const THEME_META_COLORS = {
+  dark: '#0f172a',
+  light: '#f5f7fc',
+  winter: '#071324'
+};
 
 export function App() {
   // Initialize view from URL path
@@ -20,13 +28,32 @@ export function App() {
     return 'gallery';
   };
 
+  const getInitialTheme = () => {
+    try {
+      const saved = localStorage.getItem('master-patterns-theme');
+      if (saved && VALID_THEMES.includes(saved)) return saved;
+    } catch {
+      // Ignore storage restrictions
+    }
+    return 'dark';
+  };
+
   const [activeView, setActiveView] = useState(getInitialView); // 'gallery' | 'lab' | 'report' | 'sitemap'
   const [selectedPattern, setSelectedPattern] = useState(PATTERNS[0]);
   const [reportPattern, setReportPattern] = useState(null);
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('master-patterns-theme', theme);
+    } catch {
+      // Ignore storage restrictions
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_META_COLORS[theme] || '#0f172a');
+    }
   }, [theme]);
 
   // Handle browser back/forward buttons
@@ -55,10 +82,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
   const handleSelectPattern = (pattern) => {
     setSelectedPattern(pattern);
     setActiveView('lab');
@@ -72,9 +95,10 @@ export function App() {
 
   return (
     <div className="app-container" data-theme={theme}>
+      <WinterSnowfall active={theme === 'winter'} />
       <Navbar
         theme={theme}
-        toggleTheme={toggleTheme}
+        setTheme={setTheme}
         activeView={activeView}
         setActiveView={handleNavigate}
       />

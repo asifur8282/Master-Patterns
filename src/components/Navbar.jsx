@@ -1,8 +1,8 @@
 import React from 'react';
-import { Sun, Moon, BookOpen, Layers, MessageSquareWarning, MapPin, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Layers, MessageSquareWarning, MapPin, Volume2, VolumeX } from 'lucide-react';
 import sound, { useSoundPreference } from '../services/sound';
 
-export function Navbar({ theme, toggleTheme, activeView, setActiveView }) {
+export function Navbar({ theme, setTheme, activeView, setActiveView }) {
   const { isSoundEnabled, toggleSound, soundPack, setSoundPack } = useSoundPreference();
 
   const handleNav = (view) => {
@@ -10,9 +10,10 @@ export function Navbar({ theme, toggleTheme, activeView, setActiveView }) {
     setActiveView(view);
   };
 
-  const handleToggleTheme = () => {
-    sound.toggle(theme === 'dark');
-    toggleTheme();
+  const handleSelectTheme = (nextTheme) => {
+    if (nextTheme === theme) return;
+    sound.toggle(nextTheme !== 'light');
+    setTheme(nextTheme);
   };
 
   const handleCyclePack = (e) => {
@@ -73,14 +74,65 @@ export function Navbar({ theme, toggleTheme, activeView, setActiveView }) {
           <span className="nav-btn-text">Report / Feedback</span>
         </button>
 
-        <button 
-          className="btn btn-icon"
-          onClick={handleToggleTheme}
-          onMouseEnter={() => sound.hover()}
-          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-        >
-          {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#6366f1" />}
-        </button>
+        <div className="theme-switcher" role="group" aria-label="Theme switcher">
+          <button
+            type="button"
+            className={`theme-btn ${theme === 'dark' ? 'active' : ''}`}
+            onClick={() => handleSelectTheme('dark')}
+            onMouseEnter={() => sound.hover()}
+            aria-label="Dark mode"
+            aria-pressed={theme === 'dark'}
+            title="Dark Mode"
+          >
+            <span className="theme-icon" aria-hidden="true">🌙</span>
+            <span className="theme-label">Dark</span>
+          </button>
+
+          <button
+            type="button"
+            className={`theme-btn ${theme === 'light' ? 'active' : ''}`}
+            onClick={() => handleSelectTheme('light')}
+            onMouseEnter={() => sound.hover()}
+            aria-label="Light mode"
+            aria-pressed={theme === 'light'}
+            title="Light Mode"
+          >
+            <span className="theme-icon" aria-hidden="true">☀️</span>
+            <span className="theme-label">Light</span>
+          </button>
+
+          <button
+            type="button"
+            className={`theme-btn theme-btn-winter ${theme === 'winter' ? 'active' : ''}`}
+            onClick={() => handleSelectTheme('winter')}
+            onMouseEnter={() => sound.hover()}
+            aria-label="Winter mode"
+            aria-pressed={theme === 'winter'}
+            title="Winter Mode (Snowfall)"
+          >
+            <svg
+              className="theme-icon snowflake-svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="2" x2="12" y2="22" />
+              <line x1="3.34" y1="7" x2="20.66" y2="17" />
+              <line x1="20.66" y1="7" x2="3.34" y2="17" />
+              <polyline points="9.5 5 12 7.5 14.5 5" />
+              <polyline points="9.5 19 12 16.5 14.5 19" />
+              <polyline points="4.5 10.6 7.8 9.6 6.8 6.3" />
+              <polyline points="19.5 13.4 16.2 14.4 17.2 17.7" />
+              <polyline points="17.2 6.3 16.2 9.6 19.5 10.6" />
+              <polyline points="6.8 17.7 7.8 14.4 4.5 13.4" />
+            </svg>
+            <span className="theme-label">Winter</span>
+          </button>
+        </div>
 
         <button 
           className="btn btn-icon"
@@ -96,5 +148,3 @@ export function Navbar({ theme, toggleTheme, activeView, setActiveView }) {
     </header>
   );
 }
-
-

@@ -70,8 +70,9 @@
   - High-resolution Apple Touch Icon ($180\times180\text{px}$) for iOS/Android home screens and $32\times32\text{px}$ raster fallback.
   - PWA mobile browser theme color (`#0f172a`) and crisp high-DPI rendering across both dark and light browser chrome.
 
-- 🌙 **Themes & Design**:
-  - Dark Mode and Hazy Bluish-Pink Light Theme with modern glassmorphism, responsive grid layout, and custom typography (Fira Code, Inter, Poppins).
+- 🌙 **3 Themes & Animated Winter Mode**:
+  - **Dark Mode**, **Hazy Bluish-Pink Light Theme**, and **❄️ Winter Mode** (arctic frost palette, frosted glass highlights, and a fullscreen animated 60fps snowfall canvas with pre-rendered ice crystal sprites, wind reactivity, and zero idle CPU overhead).
+  - Self-hosted Latin WOFF2 typography (`Poppins`, `Inter`, `Fira Code`) served directly from `/fonts/` with immutable edge caching and zero third-party font tracking.
 
 ---
 
