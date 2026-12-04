@@ -13,7 +13,7 @@
 [![Master Patterns Product Showcase Video](public/product-showcase.jpg)](https://drive.google.com/file/d/1mU8Hh9iPweJ85pVpNEeHj-cuLJSV2lPF/view?usp=sharing)
 
 > 📹 **[Watch the Full HD Walkthrough on Google Drive](https://drive.google.com/file/d/1mU8Hh9iPweJ85pVpNEeHj-cuLJSV2lPF/view?usp=sharing)**  
-> Experience the full feature tour: 26+ DSA patterns, live row/spacing/symbol controls, in-browser Python WASM sandbox, and multi-language exports.
+> Experience the full feature tour: 27 DSA patterns, live row/spacing/symbol controls, in-browser Python WASM & JS sandboxes, and multi-language exports.
 
 ---
 
@@ -27,7 +27,7 @@
 - 🎛️ **Interactive Pattern Lab**:
   - **Dynamic Controls**: `Increase Rows (+)`, `Decrease Rows (-)`, `Increase Space (+)`, and `Decrease Space (-)`.
   - **Direct Numeric Input & Range Slider**: Fine-tune row count on the fly.
-  - **"Change Your Symbol"**: Real-time symbol replacement (swap `*` for `%`, `@`, `#`, emoji `🐱`, or multi-character tokens) with bulletproof spacing and alignment math.
+  - **"Change Your Symbol"**: Real-time symbol replacement (swap `*` for `❄`, `%`, `@`, `#`, emoji `🐱`, or multi-character tokens) with quick symbol chips and alignment math.
 
 - 💻 **Multi-Language Code Generators & Line-by-Line Breakdown**:
   - Production-ready, runnable source code in **C**, **C++**, **Java**, **Python**, and **JavaScript** with full `#include` headers, classes, and `main()` routines.
@@ -46,8 +46,8 @@
     - **C**: `pattern_<id>.c`
     - **C++**: `pattern_<id>.cpp`
     - **Java**: `BinaryTriangle.java`, `HeartPattern.java`, etc. (intelligently matched to the declared public class name).
-    - **Python**: `pattern_<id>.py`
-    - **JavaScript**: `pattern_<id>.js` (exports custom playground edits when in playground mode).
+    - **Python**: `pattern_<id>.py` (exports custom playground edits when in Python playground mode).
+    - **JavaScript**: `pattern_<id>.js` (exports custom playground edits when in JavaScript playground mode).
 
 - 🎞️ **Step-by-Step Execution Visualizer**:
   - Interactive playback controls (Play, Pause, Step Forward, Step Back, Reset) and execution scrubber to watch nested loops print row-by-row with explanatory captions.
@@ -68,23 +68,63 @@
 - 💎 **Brand Identity & Custom Favicon System**:
   - Custom vector SVG favicon (`favicon.svg`) featuring the signature cyan-indigo-purple brand squircle and 3-tier CS pattern layers.
   - High-resolution Apple Touch Icon ($180\times180\text{px}$) for iOS/Android home screens and $32\times32\text{px}$ raster fallback.
-  - PWA mobile browser theme color (`#0f172a`) and crisp high-DPI rendering across both dark and light browser chrome.
+  - Dynamic mobile browser `<meta name="theme-color">` syncing across Dark (`#0f172a`), Light (`#f5f7fc`), and Winter (`#071324`) themes.
 
-- 🌙 **3 Themes & Animated Winter Mode**:
-  - **Dark Mode**, **Hazy Bluish-Pink Light Theme**, and **❄️ Winter Mode** (arctic frost palette, frosted glass highlights, and a fullscreen animated 60fps snowfall canvas with pre-rendered ice crystal sprites, wind reactivity, and zero idle CPU overhead).
-  - Self-hosted Latin WOFF2 typography (`Poppins`, `Inter`, `Fira Code`) served directly from `/fonts/` with immutable edge caching and zero third-party font tracking.
+- 🌙 **3 Themes, Animated Winter Mode & Responsive Navigation**:
+  - **Dark Mode**, **Hazy Bluish-Pink Light Theme**, and **❄️ Winter Mode** (arctic frost palette, frosted glass highlights, and a fullscreen animated 60fps snowfall canvas with pre-rendered ice crystal sprites, pointer wind reactivity, tab-visibility pause, and zero idle CPU overhead).
+  - **Responsive Navbar Switcher**: Segmented 3-theme pill switcher (`🌙 Dark` | `☀️ Light` | `❄️ Winter`) that automatically adapts into a 2-row layout on mobile/tablet so theme and sound controls never clip off-screen, persisted via `localStorage` (`master-patterns-theme`).
+  - **Self-Hosted Privacy-First Fonts**: Compact Latin WOFF2 subsets (`Poppins`, `Inter`, `Fira Code`) served directly from `/fonts/` with `<link rel="preload">` and immutable edge caching — zero third-party font tracking requests.
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **Framework**: React 19 + Vite 8
+- **In-Browser Code Runtimes**: Isolated Web Workers + **Pyodide WebAssembly (Python 3.12)** with infinite-loop timeout watchdogs
+- **Canvas & Graphics**: HTML5 2D Canvas (`WinterSnowfall` offscreen crystal/bokeh sprite engine)
 - **Audio Engine**: Web Audio API via `uisfx` (procedural synthesized sound packs)
-- **Styling**: Vanilla CSS Design System with CSS Custom Properties, Glassmorphism, and Fluid Flexbox/Grid
+- **Styling**: Vanilla CSS Design System with CSS Custom Properties, Glassmorphism, and Responsive Flexbox/Grid
 - **Icons**: Lucide React & Custom Brand Vector Favicon
-- **Typography**: Poppins, Inter, Fira Code
+- **Typography**: Self-hosted Latin WOFF2 (`Poppins`, `Inter`, `Fira Code`)
 - **Testing & Quality**: Node.js Test Runner (`node --test`), Oxlint
-- **Deployment**: Vercel Single-Page App (SPA) with rewrite routing
+- **Deployment & Caching**: Vercel Single-Page App (SPA) with rewrite routing & immutable asset caching (`vercel.json`)
+
+---
+
+## 📂 Project Structure
+
+```text
+pattern_program/
+├── public/
+│   ├── fonts/                 # Self-hosted Latin WOFF2 font files (Fira Code, Inter, Poppins)
+│   ├── .well-known/           # Agentic Resource Discovery (ai-catalog.json, ard.json)
+│   ├── pyodideWorker.js       # Isolated Web Worker running Python 3.12 via Pyodide WASM
+│   ├── favicon.svg / .png     # Custom brand vector favicon & Apple Touch Icon
+│   ├── llms.txt               # Structured markdown index for LLMs & AI crawlers
+│   └── product-showcase.jpg   # HD video preview poster
+├── src/
+│   ├── components/
+│   │   ├── CodeViewer.jsx     # 5-language code viewer, line explanations & dual JS/Python sandbox
+│   │   ├── Navbar.jsx         # Responsive header with 3-theme switcher & sound toggle
+│   │   ├── PatternCard.jsx    # Gallery cards with live previews & Winter Special badges
+│   │   ├── PatternControls.jsx# Row, spacing, and quick/custom symbol controls
+│   │   ├── PatternGallery.jsx # Search & category filtering across 27 patterns
+│   │   ├── PatternLab.jsx     # Interactive lab workspace
+│   │   ├── PatternOutput.jsx  # Live visual monospace canvas with zoom & copy
+│   │   ├── ReportForm.jsx     # Web3Forms bug & pattern suggestion form
+│   │   ├── SitemapPage.jsx    # Platform sitemap & pattern collection index
+│   │   ├── StepVisualizer.jsx # Row-by-row step playback & scrubber
+│   │   └── WinterSnowfall.jsx # 60fps offscreen-sprite snowfall canvas for Winter Mode
+│   ├── data/
+│   │   ├── codeGenerators.js  # Multi-language code + line-by-line explanation generators
+│   │   └── patterns.js        # 27 pattern definitions, output math, & step data
+│   └── services/
+│       ├── pythonRunner.js    # Pyodide worker lifecycle & 4.0s infinite-loop watchdog
+│       └── sound.js           # Web Audio API tactile sound engine (Sci-Fi, Glass, Minimal)
+├── index.html                 # Entry HTML with font preloads & OpenGraph metadata
+├── README.md                  # Project documentation
+└── vercel.json                # SPA rewrites & immutable edge caching headers
+```
 
 ---
 
